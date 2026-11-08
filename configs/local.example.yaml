@@ -1,0 +1,14 @@
+# Example local configuration override
+# Copy this file to configs/local.yaml (gitignored) for machine-specific overrides.
+
+paths:
+  # Base directory for raw and processed datasets.
+  # If empty or commented out, falls back to PROJPRED_DATA_DIR env variable or ./data
+  data_dir: "C:/Local Projects/PCP-Prediction-Data"
+  raw_dir: "C:/Local Projects/PCP-Prediction-Data/raw"
+  processed_dir: "C:/Local Projects/PCP-Prediction-Data/processed"
+  results_dir: "./results"
+
+compute:
+  n_jobs: -1
+  random_seed: 42
