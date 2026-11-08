@@ -1,0 +1,51 @@
+# Dataset configuration registry for PCP-Prediction
+# Note: Per project policy, all external accessions and metadata are flagged [UNVERIFIED]
+# until verified against primary sources and GEO/NCBI.
+
+datasets:
+  merge_seq:
+    name: "MERGE-seq PFC Projection Mapping"
+    status: "primary"
+    citation: "Xu et al., eLife 2024; doi: 10.7554/eLife.85419"
+    accession: "GEO: GSE211890 [UNVERIFIED - needs GEO accession confirmation]"
+    doi: "10.7554/eLife.85419"
+    animals: 6
+    brain_region: "Mouse prefrontal cortex (prelimbic / infralimbic)"
+    targets:
+      - "AI: Agranular Insular Cortex"
+      - "DMS: Dorsomedial Striatum"
+      - "BLA: Basolateral Amygdala"
+      - "MD: Mediodorsal Thalamic Nucleus"
+      - "LH: Lateral Hypothalamus"
+    urls:
+      counts: "https://datadryad.org/stash/dataset/doi:10.5061/dryad.example [UNVERIFIED]"
+    files:
+      - "merge_seq_counts.h5ad"
+      - "merge_seq_metadata.csv"
+
+  spider_seq:
+    name: "SPIDER-Seq PFC Projection Mapping"
+    status: "candidate_external [UNVERIFIED]"
+    accession: "GSE273066 [UNVERIFIED]"
+    platform: "10x Genomics [UNVERIFIED]"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE273066"
+    notes: "External validation candidate. Check target overlap, region specificity, and platform effects."
+
+  retro_seq:
+    name: "Retro-seq Cortical Projections"
+    status: "candidate_external [UNVERIFIED]"
+    accession: "GSE115746 [UNVERIFIED]"
+    platform: "SMART-seq2 [UNVERIFIED]"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115746"
+    notes: "External validation candidate. Requires verification of mouse PFC source and projection targets."
+
+  vector_seq:
+    name: "VECTORseq Retrograde Tracing and Transcriptomics"
+    status: "candidate_external [UNVERIFIED]"
+    accession: "GSE189907 [UNVERIFIED]"
+    platform: "10x Genomics / Viral barcode [UNVERIFIED]"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189907"
+    notes: "External validation candidate. Requires verification of target overlap."
