@@ -46,3 +46,8 @@ def get_raw_data_dir() -> Path:
 def get_processed_data_dir() -> Path:
     """Return the directory containing processed AnnData / tabular objects."""
     return get_data_dir() / "processed"
+
+
+def get_results_dir() -> Path:
+    """Return the directory containing generated results (tables, figures, models)."""
+    return (get_repo_root() / "results").resolve()
