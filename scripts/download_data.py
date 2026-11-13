@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import urllib.request
 from pathlib import Path
 
 import yaml
@@ -24,6 +25,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger("download_data")
 
+# Hard safety threshold: refuse downloads > 1 GB without prior confirmation
+MAX_ALLOWED_DOWNLOAD_BYTES = 1024 * 1024 * 1024  # 1 GB
+
 
 def load_dataset_registry(config_path: Path | None = None) -> dict:
     """Load the dataset registry YAML file."""
@@ -36,6 +40,46 @@ def load_dataset_registry(config_path: Path | None = None) -> dict:
     with open(config_path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return data.get("datasets", {})
+
+
+def _download_file(url: str, dest_path: Path) -> None:
+    """Download a file with streaming and size verification."""
+    temp_path = dest_path.with_suffix(dest_path.suffix + ".tmp")
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PCP-Prediction/0.1.0"},
+    )
+
+    with urllib.request.urlopen(req) as response:
+        content_length = response.headers.get("Content-Length")
+        total_size = int(content_length) if content_length else None
+
+        if total_size is not None and total_size > MAX_ALLOWED_DOWNLOAD_BYTES:
+            raise RuntimeError(
+                f"File size ({total_size / (1024**3):.2f} GB) exceeds safety limit of 1 GB. "
+                "Explicit confirmation required before proceeding."
+            )
+
+        logger.info(
+            "Downloading '%s' (%s MB)...",
+            dest_path.name,
+            f"{total_size / (1024 * 1024):.1f}" if total_size else "unknown",
+        )
+
+        downloaded = 0
+        chunk_size = 1024 * 1024  # 1 MB chunks
+        with open(temp_path, "wb") as f_out:
+            while True:
+                chunk = response.read(chunk_size)
+                if not chunk:
+                    break
+                f_out.write(chunk)
+                downloaded += len(chunk)
+
+    temp_path.replace(dest_path)
+    logger.info(
+        "Successfully downloaded '%s' (%d bytes).", dest_path.name, dest_path.stat().st_size
+    )
 
 
 def download_dataset(
@@ -69,20 +113,28 @@ def download_dataset(
         logger.info("[DRY RUN] Would download files: %s", files)
         return
 
-    # Check existing files for resumability
+    # Check existing files for resumability and download missing ones
     for fname in files:
         fpath = target_subdir / fname
+        file_url = urls.get(fname)
+
         if fpath.exists() and fpath.stat().st_size > 0:
             logger.info(
                 "File '%s' already exists (%d bytes). Skipping (resumed).",
                 fname,
                 fpath.stat().st_size,
             )
-        else:
-            logger.info(
-                "File '%s' needed. (Placeholder: download routine will fetch when confirmed).",
+            continue
+
+        if not file_url:
+            logger.warning(
+                "No download URL configured for file '%s' in dataset '%s'.",
                 fname,
+                dataset_id,
             )
+            continue
+
+        _download_file(file_url, fpath)
 
 
 def main() -> int:

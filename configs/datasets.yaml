@@ -7,8 +7,10 @@ datasets:
     name: "MERGE-seq PFC Projection Mapping"
     status: "primary"
     citation: "Xu et al., eLife 2024; doi: 10.7554/eLife.85419"
-    accession: "GEO: GSE211890 [UNVERIFIED - needs GEO accession confirmation]"
+    accession: "GEO: GSE210174"
     doi: "10.7554/eLife.85419"
+    github: "https://github.com/MichaelPeibo/MERGE-seq-analysis"
+    figshare_project: "150207"
     animals: 6
     brain_region: "Mouse prefrontal cortex (prelimbic / infralimbic)"
     targets:
@@ -18,10 +20,11 @@ datasets:
       - "MD: Mediodorsal Thalamic Nucleus"
       - "LH: Lateral Hypothalamus"
     urls:
-      counts: "https://datadryad.org/stash/dataset/doi:10.5061/dryad.example [UNVERIFIED]"
+      pfc.projection.h5ad: "https://raw.githubusercontent.com/MichaelPeibo/MERGE-seq-analysis/revised/Fig5%26S5/pfc.projection.h5ad"
+      exn_meta_with_valid_projection.csv: "https://raw.githubusercontent.com/MichaelPeibo/MERGE-seq-analysis/revised/Fig6%26S6/exn_meta_with_valid_projection.csv"
     files:
-      - "merge_seq_counts.h5ad"
-      - "merge_seq_metadata.csv"
+      - "pfc.projection.h5ad"
+      - "exn_meta_with_valid_projection.csv"
 
   spider_seq:
     name: "SPIDER-Seq PFC Projection Mapping"
