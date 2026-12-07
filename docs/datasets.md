@@ -36,13 +36,17 @@
 
 ## 2. External Validation Candidate 1: SPIDER-Seq
 
-- **Status:** Candidate external validation `[UNVERIFIED]`
-- **Accession:** GSE273066 `[UNVERIFIED]`
-- **Platform:** 10x Genomics barcoded sequencing `[UNVERIFIED]`
-- **Cell Count:** `[UNVERIFIED]`
-- **Source Region:** Mouse PFC `[UNVERIFIED - verify exact subregions]`
-- **Target Overlap:** `[UNVERIFIED - verify whether AI, DMS, BLA, MD, LH were injected]`
-- **Technical Considerations:** Platform shift (e.g. 10x vs MERGE-seq chemistry, depth, dropout characteristics).
+- **Status:** External validation dataset (verified metadata; per-mouse target masking required)
+- **Citation:** Sun et al., *National Science Review* / bioRxiv ([doi:10.64898/2025.12.29.696799](https://doi.org/10.64898/2025.12.29.696799))
+- **Accession:** GEO `GSE273066` (`GSM8420525`–`GSM8420527`) + Hugging Face (`TigerZheng/SPIDER-web`)
+- **Platform:** BD Rhapsody single-cell 3' WTA (`mm10`, Illumina NovaSeq 6000) + spatial-omics (`sp.PFC.rds`, 36 slices, 32 genes, 15 targets)
+- **Animals:** 3 adult C57BL/6 mice (`Adult1`, `Adult2`, `Adult3`)
+- **Source Region:** Mouse prefrontal cortex (PFC; Allen CCF regions including `MOs`, `ACAd`, `ACAv`, `PL`, `ILA`, `ORBm`, `DP`)
+- **Target Overlap with MERGE-seq:** 24 scRNA-seq targets total, including `AId-I` (~`AI`), `CP-I` (broader striatum than `DMS`), `BLA-I` (~`BLA`), `MD-I` (~`MD`), and `LHA-I` (~`LH`), plus 19 additional ipsilateral/contralateral targets.
+- **Technical Considerations:**
+  - **Per-mouse injection asymmetry:** `Adult1` carries PT subcortical targets (`MD-I`, `LHA-I`, `DR-I`, `RE-I`, `SC-I`, `VTA-I`) whereas `Adult2`/`Adult3` carry `AId-I` and additional IT targets; authors exclude `Adult2`/`Adult3` PT barcoded cells and `CT`/`NP` barcoded cells in `Figure1.R`/`Figure2.R`. Uninjected targets must be masked per mouse rather than treated as negatives.
+  - **Platform shift:** BD Rhapsody vs MERGE-seq requires gene symbol harmonization (training on shared genes) and distribution alignment.
+- **Related Prior Work:** Retro-seq (Tasic et al., *Nature* 2018, `GSE115746`) and BARseq (Chen et al., *Cell* 2019, multiplexed viral barcoding + in situ sequencing).
 
 ---
 

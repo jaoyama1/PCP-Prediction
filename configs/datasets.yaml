@@ -28,12 +28,18 @@ datasets:
 
   spider_seq:
     name: "SPIDER-Seq PFC Projection Mapping"
-    status: "candidate_external [UNVERIFIED]"
-    accession: "GSE273066 [UNVERIFIED]"
-    platform: "10x Genomics [UNVERIFIED]"
+    status: "candidate_external"
+    citation: "Sun et al., National Science Review / bioRxiv; doi: 10.64898/2025.12.29.696799"
+    accession: "GEO: GSE273066"
+    platform: "BD Rhapsody WTA (scRNA-seq) + spatial-omics"
+    animals: 3
+    brain_region: "Mouse prefrontal cortex (C57BL/6)"
+    github: "https://github.com/ZhengTiger/SPIDER-Seq"
     urls:
       geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE273066"
-    notes: "External validation candidate. Check target overlap, region specificity, and platform effects."
+      Adult.Ex.rds: "https://huggingface.co/spaces/TigerZheng/SPIDER-web/resolve/main/data/Adult.Ex.rds"
+      sp.PFC.rds: "https://huggingface.co/spaces/TigerZheng/SPIDER-web/resolve/main/data/sp.PFC.rds"
+    notes: "External validation dataset (3 mice: Adult1, Adult2, Adult3; 24 scRNA-seq targets, 32-gene/15-target spatial). Non-uniform barcode injections per mouse (PT targets MD-I/LHA-I only in Adult1); mask uninjected targets per animal."
 
   retro_seq:
     name: "Retro-seq Cortical Projections"

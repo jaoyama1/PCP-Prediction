@@ -147,7 +147,8 @@ def run_loao_cross_validation(
     CrossValidationResult
         Contains per-fold results, out-of-fold aggregate metrics, and averaged metrics.
     """
-    X = np.asarray(X, dtype=np.float64)
+    X_raw = np.asarray(X)
+    X = np.asarray(X_raw, dtype=np.float64) if np.issubdtype(X_raw.dtype, np.number) else X_raw
     y = np.asarray(y)
     animal_ids = np.asarray(animal_ids)
     model_kwargs = model_kwargs or {}

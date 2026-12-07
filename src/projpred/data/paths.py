@@ -29,13 +29,20 @@ def get_data_dir() -> Path:
     """Return the data root directory.
 
     Order of precedence:
-    1. PROJPRED_DATA_DIR environment variable (if set and non-empty).
-    2. Fallback to '<repo_root>/data'.
+    1. PROJPRED_DATA_DIR environment variable (if set, non-empty, and exists on disk).
+    2. Fallback to '<repo_root>/data'. If PROJPRED_DATA_DIR is set to a non-existent path,
+       gracefully falls back to '<repo_root>/data' when that directory exists.
     """
+    repo_data = (get_repo_root() / "data").resolve()
     env_dir = os.environ.get("PROJPRED_DATA_DIR", "").strip()
     if env_dir:
-        return Path(env_dir).expanduser().resolve()
-    return (get_repo_root() / "data").resolve()
+        candidate = Path(env_dir).expanduser().resolve()
+        if candidate.exists():
+            return candidate
+        if repo_data.exists():
+            return repo_data
+        return candidate
+    return repo_data
 
 
 def get_raw_data_dir() -> Path:

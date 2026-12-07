@@ -289,3 +289,121 @@ def compute_multilabel_metrics(
         micro_pr_auc=micro_pr_auc,
         micro_f1=micro_f1,
     )
+
+
+def compute_bootstrap_ci(
+    y_true: np.ndarray,
+    y_pred_proba: np.ndarray,
+    target_names: list[str],
+    n_bootstrap: int = 1000,
+    ci: float = 0.95,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Compute pooled OOF AUROC and PR-AUC (Average Precision) with bootstrap CIs.
+
+    Particularly useful for rare targets (e.g., BLA with 60 positive cells)
+    where per-animal fold AP values are noisy.
+
+    Parameters
+    ----------
+    y_true : np.ndarray
+        Pooled out-of-fold ground-truth matrix of shape (n_cells, n_targets).
+    y_pred_proba : np.ndarray
+        Pooled out-of-fold probability matrix of shape (n_cells, n_targets).
+    target_names : list[str]
+        Names of projection targets.
+    n_bootstrap : int, default=1000
+        Number of bootstrap resamples with replacement across cells.
+    ci : float, default=0.95
+        Confidence interval width in (0, 1).
+    random_state : int, default=42
+        Random seed for bootstrap resampling.
+
+    Returns
+    -------
+    pd.DataFrame
+        Per-target and macro_avg point estimates with lower/upper CI bounds.
+    """
+    y_true = np.asarray(y_true)
+    y_pred_proba = np.asarray(y_pred_proba, dtype=np.float64)
+    n_cells, n_targets = y_true.shape
+    if y_pred_proba.shape != y_true.shape:
+        raise ValueError(
+            f"Shape mismatch: y_true {y_true.shape} vs y_pred_proba {y_pred_proba.shape}"
+        )
+    if len(target_names) != n_targets:
+        raise ValueError(f"target_names length {len(target_names)} != n_targets {n_targets}")
+
+    rng = np.random.default_rng(random_state)
+    alpha = (1.0 - ci) / 2.0
+    q_low, q_high = 100.0 * alpha, 100.0 * (1.0 - alpha)
+
+    boot_auroc = np.full((n_bootstrap, n_targets), np.nan, dtype=np.float64)
+    boot_pr_auc = np.full((n_bootstrap, n_targets), np.nan, dtype=np.float64)
+
+    for b in range(n_bootstrap):
+        idx = rng.integers(0, n_cells, size=n_cells)
+        yt_b = y_true[idx]
+        yp_b = y_pred_proba[idx]
+        for j in range(n_targets):
+            n_pos = int(yt_b[:, j].sum())
+            if 0 < n_pos < n_cells:
+                boot_auroc[b, j] = roc_auc_score(yt_b[:, j], yp_b[:, j])
+                boot_pr_auc[b, j] = average_precision_score(yt_b[:, j], yp_b[:, j])
+
+    point = compute_multilabel_metrics(y_true, y_pred_proba, target_names=target_names)
+    rows: list[dict[str, object]] = []
+
+    for j, tm in enumerate(point.per_target):
+        valid_auc = boot_auroc[:, j][~np.isnan(boot_auroc[:, j])]
+        valid_pr = boot_pr_auc[:, j][~np.isnan(boot_pr_auc[:, j])]
+        rows.append(
+            {
+                "target": tm.target,
+                "n_positive": tm.n_positive,
+                "n_total": tm.n_total,
+                "prevalence": tm.n_positive / max(tm.n_total, 1),
+                "auroc": tm.auroc,
+                "auroc_ci_low": float(np.percentile(valid_auc, q_low))
+                if len(valid_auc) > 0
+                else float("nan"),
+                "auroc_ci_high": float(np.percentile(valid_auc, q_high))
+                if len(valid_auc) > 0
+                else float("nan"),
+                "pr_auc": tm.pr_auc,
+                "pr_auc_ci_low": float(np.percentile(valid_pr, q_low))
+                if len(valid_pr) > 0
+                else float("nan"),
+                "pr_auc_ci_high": float(np.percentile(valid_pr, q_high))
+                if len(valid_pr) > 0
+                else float("nan"),
+            }
+        )
+
+    macro_auc_boot = np.nanmean(boot_auroc, axis=1)
+    macro_pr_boot = np.nanmean(boot_pr_auc, axis=1)
+    macro_auc_boot = macro_auc_boot[~np.isnan(macro_auc_boot)]
+    macro_pr_boot = macro_pr_boot[~np.isnan(macro_pr_boot)]
+    rows.append(
+        {
+            "target": "macro_avg",
+            "n_positive": sum(tm.n_positive for tm in point.per_target),
+            "n_total": n_cells,
+            "prevalence": float("nan"),
+            "auroc": point.macro_auroc,
+            "auroc_ci_low": float(np.percentile(macro_auc_boot, q_low))
+            if len(macro_auc_boot) > 0
+            else float("nan"),
+            "auroc_ci_high": float(np.percentile(macro_auc_boot, q_high))
+            if len(macro_auc_boot) > 0
+            else float("nan"),
+            "pr_auc": point.macro_pr_auc,
+            "pr_auc_ci_low": float(np.percentile(macro_pr_boot, q_low))
+            if len(macro_pr_boot) > 0
+            else float("nan"),
+            "pr_auc_ci_high": float(np.percentile(macro_pr_boot, q_high))
+            if len(macro_pr_boot) > 0
+            else float("nan"),
+        }
+    )
+    return pd.DataFrame(rows)
