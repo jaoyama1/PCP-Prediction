@@ -163,6 +163,138 @@ class MergeSeqExpressionData:
     labels: pd.DataFrame
 
 
+@dataclass(frozen=True)
+class RawExpressionBlock:
+    """One raw cells-by-features count matrix with its original identifiers."""
+
+    counts: sparse.csr_matrix
+    cells: pd.Index
+    feature_ids: pd.Index
+    feature_symbols: pd.Index
+    sample: str
+    source: str
+
+
+def load_10x_expression_block(
+    matrix_path: str | Path,
+    genes_path: str | Path,
+    barcodes_path: str | Path,
+    *,
+    sample: str,
+    cell_prefix: str,
+) -> RawExpressionBlock:
+    """Load a raw 10x matrix as cells by features without cohort filtering."""
+
+    matrix_path = Path(matrix_path)
+    genes_path = Path(genes_path)
+    barcodes_path = Path(barcodes_path)
+    features = pd.read_csv(genes_path, sep="\t", header=None)
+    if features.shape[1] < 2:
+        raise ValueError(f"Expected feature IDs and symbols in {genes_path}")
+    feature_ids = pd.Index(features.iloc[:, 0].astype(str), name="feature_id")
+    feature_symbols = pd.Index(features.iloc[:, 1].astype(str), name="feature_symbol")
+
+    barcodes = pd.read_csv(barcodes_path, sep="\t", header=None).iloc[:, 0].astype(str)
+    barcodes = barcodes.str.replace(r"-1$", "", regex=True)
+    cells = pd.Index(cell_prefix + barcodes, name="cell_id")
+    with gzip.open(matrix_path, "rb") as handle:
+        counts = mmread(handle).tocsr().T
+    counts = counts.astype(np.int32, copy=False)
+
+    if counts.shape != (len(cells), len(feature_ids)):
+        raise ValueError(
+            f"10x dimensions do not match identifiers for {sample}: "
+            f"{counts.shape} versus {(len(cells), len(feature_ids))}"
+        )
+    if not cells.is_unique:
+        raise ValueError(f"Raw cell IDs are duplicated for {sample}")
+    return RawExpressionBlock(
+        counts=counts,
+        cells=cells,
+        feature_ids=feature_ids,
+        feature_symbols=feature_symbols,
+        sample=sample,
+        source=str(matrix_path),
+    )
+
+
+def load_spiderseq_wta_archive(
+    archive_path: str | Path,
+    *,
+    chunksize: int = 256,
+) -> dict[str, RawExpressionBlock]:
+    """Stream the three raw SPIDER-seq WTA CSVs into sparse count blocks."""
+
+    import re
+    import tarfile
+
+    archive_path = Path(archive_path)
+    blocks: dict[str, RawExpressionBlock] = {}
+    with tarfile.open(archive_path) as archive:
+        members = [
+            member
+            for member in archive.getmembers()
+            if member.isfile() and member.name.endswith("_expression_matrix.csv.gz")
+        ]
+        if len(members) != 3:
+            raise ValueError("Expected exactly three SPIDER-seq WTA matrices")
+
+        for member in sorted(members, key=lambda value: value.name):
+            match = re.search(r"_(Adult[123])_expression_matrix", member.name)
+            if match is None:
+                raise ValueError(f"Cannot infer adult from {member.name}")
+            sample = match.group(1)
+            extracted = archive.extractfile(member)
+            if extracted is None:
+                raise FileNotFoundError(member.name)
+
+            matrices: list[sparse.csr_matrix] = []
+            cell_parts: list[pd.Index] = []
+            feature_symbols: pd.Index | None = None
+            with gzip.GzipFile(fileobj=extracted) as handle:
+                reader = pd.read_csv(
+                    handle,
+                    comment="#",
+                    chunksize=chunksize,
+                    dtype={"Cell_Index": str},
+                )
+                for chunk in reader:
+                    if "Cell_Index" not in chunk:
+                        raise KeyError(f"Cell_Index is missing from {member.name}")
+                    chunk_cells = chunk.pop("Cell_Index").astype(str)
+                    chunk_features = pd.Index(chunk.columns.astype(str))
+                    if feature_symbols is None:
+                        feature_symbols = chunk_features
+                    elif not chunk_features.equals(feature_symbols):
+                        raise ValueError(f"Gene columns changed within {member.name}")
+                    matrices.append(
+                        sparse.csr_matrix(
+                            chunk.to_numpy(dtype=np.int32, copy=False)
+                        )
+                    )
+                    cell_parts.append(
+                        pd.Index(sample + "_" + chunk_cells, name="cell_id")
+                    )
+
+            if feature_symbols is None or not matrices:
+                raise ValueError(f"No expression rows found in {member.name}")
+            cells = cell_parts[0].append(cell_parts[1:])
+            counts = sparse.vstack(matrices, format="csr", dtype=np.int32)
+            if counts.shape != (len(cells), len(feature_symbols)):
+                raise ValueError(f"WTA dimensions do not match identifiers for {sample}")
+            if not cells.is_unique:
+                raise ValueError(f"Raw cell IDs are duplicated for {sample}")
+            blocks[sample] = RawExpressionBlock(
+                counts=counts,
+                cells=cells,
+                feature_ids=pd.Index(feature_symbols, name="feature_id"),
+                feature_symbols=pd.Index(feature_symbols, name="feature_symbol"),
+                sample=sample,
+                source=f"{archive_path}:{member.name}",
+            )
+    return blocks
+
+
 def _object_root(
     extracted_root: str | Path = "data/SPIDERseq/extracted",
     object_name: str = "Adult.Ex",

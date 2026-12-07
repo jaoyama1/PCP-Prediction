@@ -4,7 +4,8 @@ __pycache__/
 *$py.class
 
 # Local datasets and OS metadata
-data/
+data/*
+!data/harmonization_excluded_features.csv
 .DS_Store
 
 # C extensions

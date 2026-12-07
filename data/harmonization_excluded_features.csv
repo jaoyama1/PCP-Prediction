@@ -1,0 +1,133 @@
+feature_name,category,reason
+barcode,viral_or_synthetic,MERGE-seq synthetic projection barcode feature
+barcode0,viral_or_synthetic,Synthetic projection barcode feature
+barcode1,viral_or_synthetic,Synthetic projection barcode feature
+barcode2,viral_or_synthetic,Synthetic projection barcode feature
+barcode3,viral_or_synthetic,Synthetic projection barcode feature
+barcode4,viral_or_synthetic,Synthetic projection barcode feature
+EGFP,viral_or_synthetic,Viral fluorescent marker
+eGFP,viral_or_synthetic,Viral fluorescent marker
+GFP,viral_or_synthetic,Viral fluorescent marker
+WPRE,viral_or_synthetic,Viral vector regulatory sequence
+tdTomato,viral_or_synthetic,Viral fluorescent marker
+mCherry,viral_or_synthetic,Viral fluorescent marker
+mNeonGreen,viral_or_synthetic,Viral fluorescent marker
+mRuby,viral_or_synthetic,Viral fluorescent marker
+Cre,viral_or_synthetic,Engineered recombinase feature
+Flp,viral_or_synthetic,Engineered recombinase feature
+Flpo,viral_or_synthetic,Engineered recombinase feature
+AAV,viral_or_synthetic,Viral construct feature
+rAAV,viral_or_synthetic,Viral construct feature
+CAG,viral_or_synthetic,Viral promoter feature
+hSyn,viral_or_synthetic,Viral promoter feature
+mt-Atp6,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Atp8,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Co1,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Co2,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Co3,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Cytb,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd1,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd2,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd3,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd4,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd4l,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd5,mitochondrial,Mitochondrial transcript dominated by cell quality
+mt-Nd6,mitochondrial,Mitochondrial transcript dominated by cell quality
+Hba-a1,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hba-a2,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hba-x,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hbb-bh1,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hbb-bh2,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hbb-bs,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hbb-bt,hemoglobin,Potential erythrocyte or ambient-RNA signal
+Hbb-y,hemoglobin,Potential erythrocyte or ambient-RNA signal
+RPS10-NUDT3,ribosomal,Cytosolic ribosomal or readthrough feature
+Rpl10,ribosomal,Cytosolic ribosomal structural feature
+Rpl10-ps3,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl10a,ribosomal,Cytosolic ribosomal structural feature
+Rpl10l,ribosomal,Cytosolic ribosomal-like feature
+Rpl11,ribosomal,Cytosolic ribosomal structural feature
+Rpl12,ribosomal,Cytosolic ribosomal structural feature
+Rpl13,ribosomal,Cytosolic ribosomal structural feature
+Rpl13a,ribosomal,Cytosolic ribosomal structural feature
+Rpl13a-ps1,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl14,ribosomal,Cytosolic ribosomal structural feature
+Rpl15,ribosomal,Cytosolic ribosomal structural feature
+Rpl17,ribosomal,Cytosolic ribosomal structural feature
+Rpl18,ribosomal,Cytosolic ribosomal structural feature
+Rpl18a,ribosomal,Cytosolic ribosomal structural feature
+Rpl19,ribosomal,Cytosolic ribosomal structural feature
+Rpl21,ribosomal,Cytosolic ribosomal structural feature
+Rpl22,ribosomal,Cytosolic ribosomal structural feature
+Rpl22l1,ribosomal,Cytosolic ribosomal-like feature
+Rpl23,ribosomal,Cytosolic ribosomal structural feature
+Rpl23a,ribosomal,Cytosolic ribosomal structural feature
+Rpl24,ribosomal,Cytosolic ribosomal structural feature
+Rpl26,ribosomal,Cytosolic ribosomal structural feature
+Rpl27,ribosomal,Cytosolic ribosomal structural feature
+Rpl27-ps3,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl27a,ribosomal,Cytosolic ribosomal structural feature
+Rpl28,ribosomal,Cytosolic ribosomal structural feature
+Rpl29,ribosomal,Cytosolic ribosomal structural feature
+Rpl3,ribosomal,Cytosolic ribosomal structural feature
+Rpl30,ribosomal,Cytosolic ribosomal structural feature
+Rpl31,ribosomal,Cytosolic ribosomal structural feature
+Rpl32,ribosomal,Cytosolic ribosomal structural feature
+Rpl34,ribosomal,Cytosolic ribosomal structural feature
+Rpl35,ribosomal,Cytosolic ribosomal structural feature
+Rpl35a,ribosomal,Cytosolic ribosomal structural feature
+Rpl36,ribosomal,Cytosolic ribosomal structural feature
+Rpl36-ps4,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl36a,ribosomal,Cytosolic ribosomal structural feature
+Rpl36a-ps1,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl36al,ribosomal,Cytosolic ribosomal-like feature
+Rpl37,ribosomal,Cytosolic ribosomal structural feature
+Rpl37a,ribosomal,Cytosolic ribosomal structural feature
+Rpl38,ribosomal,Cytosolic ribosomal structural feature
+Rpl39,ribosomal,Cytosolic ribosomal structural feature
+Rpl39l,ribosomal,Cytosolic ribosomal-like feature
+Rpl3l,ribosomal,Cytosolic ribosomal-like feature
+Rpl4,ribosomal,Cytosolic ribosomal structural feature
+Rpl41,ribosomal,Cytosolic ribosomal structural feature
+Rpl5,ribosomal,Cytosolic ribosomal structural feature
+Rpl6,ribosomal,Cytosolic ribosomal structural feature
+Rpl7,ribosomal,Cytosolic ribosomal structural feature
+Rpl7a,ribosomal,Cytosolic ribosomal structural feature
+Rpl7a-ps5,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl7l1,ribosomal,Cytosolic ribosomal-like feature
+Rpl8,ribosomal,Cytosolic ribosomal structural feature
+Rpl9,ribosomal,Cytosolic ribosomal structural feature
+Rpl9-ps1,ribosomal,Cytosolic ribosomal pseudogene feature
+Rpl9-ps6,ribosomal,Cytosolic ribosomal pseudogene feature
+Rps10,ribosomal,Cytosolic ribosomal structural feature
+Rps11,ribosomal,Cytosolic ribosomal structural feature
+Rps12,ribosomal,Cytosolic ribosomal structural feature
+Rps12-ps3,ribosomal,Cytosolic ribosomal pseudogene feature
+Rps13,ribosomal,Cytosolic ribosomal structural feature
+Rps14,ribosomal,Cytosolic ribosomal structural feature
+Rps15,ribosomal,Cytosolic ribosomal structural feature
+Rps15a,ribosomal,Cytosolic ribosomal structural feature
+Rps16,ribosomal,Cytosolic ribosomal structural feature
+Rps17,ribosomal,Cytosolic ribosomal structural feature
+Rps18,ribosomal,Cytosolic ribosomal structural feature
+Rps19,ribosomal,Cytosolic ribosomal structural feature
+Rps2,ribosomal,Cytosolic ribosomal structural feature
+Rps20,ribosomal,Cytosolic ribosomal structural feature
+Rps21,ribosomal,Cytosolic ribosomal structural feature
+Rps23,ribosomal,Cytosolic ribosomal structural feature
+Rps24,ribosomal,Cytosolic ribosomal structural feature
+Rps25,ribosomal,Cytosolic ribosomal structural feature
+Rps26,ribosomal,Cytosolic ribosomal structural feature
+Rps27,ribosomal,Cytosolic ribosomal structural feature
+Rps27a,ribosomal,Cytosolic ribosomal structural feature
+Rps27l,ribosomal,Cytosolic ribosomal-like feature
+Rps27rt,ribosomal,Cytosolic ribosomal retrogene feature
+Rps28,ribosomal,Cytosolic ribosomal structural feature
+Rps29,ribosomal,Cytosolic ribosomal structural feature
+Rps3,ribosomal,Cytosolic ribosomal structural feature
+Rps4x,ribosomal,Cytosolic ribosomal structural feature
+Rps5,ribosomal,Cytosolic ribosomal structural feature
+Rps6,ribosomal,Cytosolic ribosomal structural feature
+Rps7,ribosomal,Cytosolic ribosomal structural feature
+Rps8,ribosomal,Cytosolic ribosomal structural feature
+Rps9,ribosomal,Cytosolic ribosomal structural feature
