@@ -1,0 +1,4 @@
+candidate_id,family,source_gene_count,feature_count
+pca_hvg2000_pc50,pca,2000,50
+pca_hvg2000_pc200,pca,2000,200
+hallmark_ucell50,hallmark_ucell,3882,50

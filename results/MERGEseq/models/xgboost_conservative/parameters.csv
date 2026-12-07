@@ -1,0 +1,17 @@
+parameter,value
+objective,binary:logistic
+tree_method,hist
+max_depth,3
+learning_rate,0.05
+min_child_weight,5
+subsample,0.8
+colsample_bytree,0.8
+reg_lambda,5
+reg_alpha,0
+eval_metric,logloss
+nthread,5
+verbosity,0
+max_rounds,2000
+early_stopping_rounds,50
+random_state,42
+xgboost_version,3.2.0

@@ -1,0 +1,2 @@
+candidate_id,family,source_gene_count,feature_count,macro_average_precision,macro_roc_auc,macro_brier_score,mean_abs_residual_correlation,exact_set_accuracy,exact_set_accuracy_positive,samples_jaccard,micro_f1,mean_cardinality_error
+reactome_ucell_m15_m200_cov50,reactome_ucell,6897,690,0.14765365033465466,0.7222035622707619,0.3274321558235312,0.47785658513686374,0.24019488428745434,0.0351219512195122,0.32459399106780346,0.24282042686333669,1.5520097442143728

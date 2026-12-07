@@ -1,0 +1,2 @@
+candidate_id,family,source_gene_count,feature_count,macro_average_precision,macro_roc_auc,macro_brier_score,mean_abs_residual_correlation,exact_set_accuracy,exact_set_accuracy_positive,samples_jaccard,micro_f1,mean_cardinality_error
+hallmark_ucell50,hallmark_ucell,3882,50,0.18922702752965406,0.7528772394979245,0.1940781108976771,0.3250640951458186,0.43532277710109624,0.054146341463414634,0.4995006090133984,0.27577821011673154,1.0041412911084044

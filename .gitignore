@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Local datasets and OS metadata
+data/
+.DS_Store
+
 # C extensions
 *.so
 

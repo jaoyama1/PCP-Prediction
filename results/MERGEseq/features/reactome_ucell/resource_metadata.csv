@@ -1,0 +1,2 @@
+collection,subcollection,database_version,total_pathway_count,included_pathway_count,min_matched_genes,max_matched_genes,min_coverage_fraction,max_rank,missing_gene_policy,score_method,pyucell_version
+M2,CP:REACTOME,2026.1.Mm,1333,690,15,200,0.5,1500,skip,pyUCell,0.8.0

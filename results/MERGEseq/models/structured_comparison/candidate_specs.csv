@@ -1,0 +1,5 @@
+candidate_id,family,source_gene_count,feature_count
+independent_calibrated_elastic,independent_elastic,2000,50
+ensemble_classifier_chain,classifier_chain,2000,50
+gated_classifier_chain,gated_classifier_chain,2000,50
+calibrated_xgboost,xgboost,2000,50

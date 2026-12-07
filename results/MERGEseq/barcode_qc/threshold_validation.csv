@@ -1,0 +1,6 @@
+target,threshold,minimum_valid_count,raw_positive,deposited_positive,matching_cells,mismatching_cells,agreement
+AI,28,29,805,805,8210,0,1.0
+DMS,101,102,1242,1242,8210,0,1.0
+MD,114,115,561,561,8210,0,1.0
+BLA,35,36,163,163,8210,0,1.0
+LH,103,104,334,334,8210,0,1.0

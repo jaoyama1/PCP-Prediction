@@ -1,0 +1,2 @@
+collection,database_version,pathway_count,max_rank,missing_gene_policy,score_method,pyucell_version
+MH,2026.1.Mm,50,1500,skip,pyUCell,0.8.0

@@ -1,0 +1,2 @@
+candidate_id,feature_method,feature_count,model,macro_average_precision,macro_roc_auc,macro_brier_score,exact_set_accuracy,samples_jaccard,micro_f1,fold_design
+gaussian_hvg50,training_fold_hvg,50,GaussianNB,0.17835416243210764,0.767209231822065,0.38208900015209696,0.11400730816077953,0.20771619975639463,0.23069264684966576,target_sample_sample-target_target-pair_v1

@@ -1,0 +1,17 @@
+{
+  "chain_count": 5,
+  "chain_cv": null,
+  "elastic_c": 0.1,
+  "elastic_l1_ratio": 0.5,
+  "elastic_max_iter": 5000,
+  "n_hvgs": 2000,
+  "n_pcs": 50,
+  "random_state": 42,
+  "scale_factor": 50000.0,
+  "sklearn_version": "1.9.1",
+  "threshold_beta": 0.5,
+  "xgb_early_stopping_rounds": 50,
+  "xgb_max_rounds": 2000,
+  "xgb_nthread": 5,
+  "xgboost_version": "3.2.0"
+}

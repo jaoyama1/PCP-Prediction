@@ -1,0 +1,15 @@
+candidate_id,family,source_gene_count,feature_count
+direct_hvg50,direct_hvg,50,50
+direct_hvg100,direct_hvg,100,100
+direct_hvg200,direct_hvg,200,200
+direct_hvg500,direct_hvg,500,500
+direct_hvg1000,direct_hvg,1000,1000
+direct_hvg2000,direct_hvg,2000,2000
+direct_hvg5000,direct_hvg,5000,5000
+pca_hvg2000_pc10,pca,2000,10
+pca_hvg2000_pc25,pca,2000,25
+pca_hvg2000_pc50,pca,2000,50
+pca_hvg2000_pc100,pca,2000,100
+pca_hvg2000_pc200,pca,2000,200
+pca_hvg2000_pc500,pca,2000,500
+hallmark_ucell50,hallmark_ucell,3882,50

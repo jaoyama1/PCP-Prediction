@@ -1,0 +1,2 @@
+outer_fold,inner_validation_fold,best_epoch,validation_loss,validation_any_loss,validation_target_loss,validation_cardinality_loss,final_train_loss,selection_seconds,final_fit_seconds
+1,2,9,1.1420091390609741,0.41879913210868835,0.39834678173065186,0.6497263312339783,1.0002352966315564,0.7370479999808595,0.3218987080035731

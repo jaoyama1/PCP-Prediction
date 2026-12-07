@@ -1,0 +1,78 @@
+{
+  "covariates": [
+    "sample_pfc_1",
+    "sample_pfc_2",
+    "sample_pfc_3",
+    "sample_pfc_4",
+    "cluster_L2/3-Calb1",
+    "cluster_L2/3-Rorb",
+    "cluster_L5-Bcl6",
+    "cluster_L5-Htr2c",
+    "cluster_L5-S100b",
+    "cluster_L6-Npy",
+    "cluster_L6-Syt6"
+  ],
+  "early_stopping_rounds": 50,
+  "learning_rate": 0.05,
+  "loso_inner_validation": "next_sample_cyclically",
+  "max_depths": [
+    1,
+    2,
+    3
+  ],
+  "max_rounds": 2000,
+  "min_child_weights": [
+    5.0,
+    20.0
+  ],
+  "nthread": 5,
+  "random_state": 42,
+  "representations": {
+    "BLA": [
+      [
+        "pc50",
+        "pca",
+        50
+      ],
+      [
+        "direct_hvg500",
+        "direct_hvg",
+        500
+      ],
+      [
+        "direct_hvg1000",
+        "direct_hvg",
+        1000
+      ]
+    ],
+    "LH": [
+      [
+        "pc100",
+        "pca",
+        100
+      ],
+      [
+        "pc200",
+        "pca",
+        200
+      ],
+      [
+        "direct_hvg200",
+        "direct_hvg",
+        200
+      ],
+      [
+        "direct_hvg500",
+        "direct_hvg",
+        500
+      ]
+    ]
+  },
+  "scale_factor": 50000.0,
+  "threshold_beta": 0.5,
+  "weight_modes": [
+    "unweighted",
+    "sqrt_imbalance"
+  ],
+  "xgboost_version": "3.2.0"
+}
