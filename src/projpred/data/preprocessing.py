@@ -406,3 +406,57 @@ def save_processed_data(
         "Successfully wrote %d cells x %d genes to %s", adata.n_obs, adata.n_vars, output_path
     )
     return output_path
+
+
+def filter_nonbiological_genes(
+    gene_names: Sequence[str],
+    exclude_mt: bool = True,
+    exclude_hemoglobin: bool = True,
+    exclude_viral_barcodes: bool = True,
+    extra_prefixes: Sequence[str] = (),
+) -> list[str]:
+    """Filter nonbiological and technical genes from a gene list.
+
+    Parameters
+    ----------
+    gene_names : Sequence[str]
+        Input gene symbol list.
+    exclude_mt : bool, default=True
+        Exclude mitochondrial genes (case-insensitive ``mt-`` prefix).
+    exclude_hemoglobin : bool, default=True
+        Exclude hemoglobin genes (``Hba-``, ``Hbb-``, ``Hbq-``, ``Hbz-``, ``Hbg-``, ``Hbe-``).
+    exclude_viral_barcodes : bool, default=True
+        Exclude viral/reporter/barcode tokens (``egfp``, ``gfp``, ``cre``, ``wpre``,
+        ``mcherry``, ``tdtomato``, ``barcode``, ``AAV``).
+    extra_prefixes : Sequence[str], default=()
+        Additional case-insensitive prefixes to exclude.
+
+    Returns
+    -------
+    list[str]
+        Retained gene symbols preserving original order.
+    """
+    hb_prefixes = ("hba-", "hbb-", "hbq-", "hbz-", "hbg-", "hbe-", "hba", "hbb")
+    viral_tokens = ("egfp", "gfp", "mcherry", "tdtomato", "wpre", "barcode", "aav", "cre-")
+    extra_lower = tuple(p.lower() for p in extra_prefixes)
+
+    retained: list[str] = []
+    for g in gene_names:
+        g_str = str(g)
+        g_low = g_str.lower()
+        if exclude_mt and g_low.startswith("mt-"):
+            continue
+        if exclude_hemoglobin and (
+            g_low.startswith(hb_prefixes[:6]) or g_low in {"hba1", "hba2", "hbb"}
+        ):
+            continue
+        if exclude_viral_barcodes and (
+            g_low in {"egfp", "gfp", "cre", "wpre", "mcherry", "tdtomato"}
+            or any(tok in g_low for tok in viral_tokens)
+        ):
+            continue
+        if extra_lower and g_low.startswith(extra_lower):
+            continue
+        retained.append(g_str)
+
+    return retained

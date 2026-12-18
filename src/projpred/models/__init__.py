@@ -4,12 +4,14 @@ from projpred.models.baseline import MultiLabelGaussianNB
 from projpred.models.classifiers import (
     MultiLabelCellTypeBaseline,
     MultiLabelElasticNet,
+    MultiLabelFeaturePipeline,
     MultiLabelXGBoost,
 )
 
 __all__ = [
     "MultiLabelGaussianNB",
     "MultiLabelElasticNet",
+    "MultiLabelFeaturePipeline",
     "MultiLabelXGBoost",
     "MultiLabelCellTypeBaseline",
 ]

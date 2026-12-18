@@ -7,12 +7,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from projpred.data.preprocessing import filter_nonbiological_genes
 from projpred.evaluation.cross_validation import run_loao_cross_validation
-from projpred.evaluation.metrics import compute_bootstrap_ci
+from projpred.evaluation.metrics import compute_bootstrap_ci, compute_multilabel_metrics
 from projpred.evaluation.nested_cv import rank_hvgs_on_subset, run_nested_loao_cv
 from projpred.models.classifiers import (
     MultiLabelCellTypeBaseline,
     MultiLabelElasticNet,
+    MultiLabelFeaturePipeline,
     MultiLabelXGBoost,
 )
 
@@ -120,3 +122,50 @@ def test_nested_loao_cv_and_hvg_ranking(synthetic_dataset):
     assert len(res.selections) == 3
     assert res.bootstrap_ci_df is not None
     assert len(res.cv_result.folds) == 3
+
+
+def test_filter_nonbiological_genes():
+    genes = ["Cux2", "mt-Co1", "MT-ND1", "Hba-a1", "Hbb-bs", "EGFP", "Fezf2", "Syt6"]
+    filtered = filter_nonbiological_genes(genes)
+    assert filtered == ["Cux2", "Fezf2", "Syt6"]
+
+
+def test_feature_pipeline_pca_and_calibration(synthetic_dataset):
+    X, y, animals = synthetic_dataset
+    for method in ["sigmoid", "isotonic"]:
+        pipe = MultiLabelFeaturePipeline(
+            MultiLabelElasticNet,
+            base_params={"C": 0.5, "max_iter": 500, "random_state": 42},
+            n_pca_components=8,
+            calibration_method=method,
+            calibration_cv=3,
+            random_state=42,
+        )
+        pipe.fit(X[:60], y[:60], target_names=TARGETS)
+        assert pipe.pca_ is not None
+        assert pipe.pca_.n_components_ == 8
+        proba = pipe.predict_proba(X[60:])
+        assert proba.shape == (30, 3)
+        assert np.all((proba >= 0.0) & (proba <= 1.0))
+
+    # Also verify joint and Brier metrics are populated
+    m = compute_multilabel_metrics(y[60:], proba, target_names=TARGETS)
+    assert 0.0 <= m.macro_brier_score <= 1.0
+    assert m.mean_cardinality_error >= 0.0
+
+    # Verify compatibility with LOAO runner
+    cv_res = run_loao_cross_validation(
+        X=X,
+        y=y,
+        animal_ids=animals,
+        model_factory=lambda: MultiLabelFeaturePipeline(
+            MultiLabelElasticNet,
+            base_params={"C": 0.5, "max_iter": 500},
+            n_pca_components=8,
+            calibration_method="sigmoid",
+        ),
+        target_names=TARGETS,
+        model_name="ElasticNet-PCA-Cal",
+    )
+    assert cv_res.oof_metrics is not None
+    assert not np.isnan(cv_res.oof_metrics.macro_brier_score)

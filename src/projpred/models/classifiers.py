@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import logging
+from typing import Any, Literal
 
 import numpy as np
 import xgboost as xgb
+from sklearn.decomposition import PCA
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import KFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -312,3 +316,153 @@ class MultiLabelCellTypeBaseline(_BaseBinaryRelevanceClassifier):
         )
         clf.fit(X, y_i)
         return clf
+
+
+class MultiLabelFeaturePipeline:
+    """Optional in-fold PCA and probability calibration wrapper for multi-label models.
+
+    Wraps any multi-label estimator implementing ``fit(X, y, target_names=...)`` and
+    ``predict_proba(X)``. Both ``StandardScaler`` + ``PCA`` (if enabled) and per-target
+    probability calibration (Platt ``sigmoid`` or ``isotonic`` via internal training-fold
+    out-of-fold predictions) are fit strictly on training cells to prevent leakage.
+
+    Parameters
+    ----------
+    base_factory : callable
+        Callable returning an untrained multi-label classifier given ``**base_params``.
+    base_params : dict[str, Any] | None, default=None
+        Keyword arguments passed to ``base_factory``.
+    n_pca_components : int | None, default=None
+        If provided, fits ``StandardScaler`` (optional) and ``PCA`` strictly on training
+        features and transforms inputs before fitting/predicting.
+    scale_before_pca : bool, default=True
+        Whether to standardize features prior to PCA.
+    calibration_method : {'sigmoid', 'isotonic'} | None, default=None
+        Optional per-target out-of-fold probability calibration inside ``fit()``.
+    calibration_cv : int, default=3
+        Number of internal folds used to fit calibrators when ``calibration_method`` is set.
+    random_state : int, default=42
+        Random seed for PCA and internal calibration splits.
+    """
+
+    def __init__(
+        self,
+        base_factory: callable,
+        base_params: dict[str, Any] | None = None,
+        n_pca_components: int | None = None,
+        scale_before_pca: bool = True,
+        calibration_method: Literal["sigmoid", "isotonic"] | None = None,
+        calibration_cv: int = 3,
+        random_state: int = 42,
+    ) -> None:
+        if calibration_method not in {None, "sigmoid", "isotonic"}:
+            raise ValueError(f"Unsupported calibration_method: {calibration_method}")
+        self.base_factory = base_factory
+        self.base_params = dict(base_params or {})
+        self.n_pca_components = n_pca_components
+        self.scale_before_pca = scale_before_pca
+        self.calibration_method = calibration_method
+        self.calibration_cv = calibration_cv
+        self.random_state = random_state
+
+        self.scaler_: StandardScaler | None = None
+        self.pca_: PCA | None = None
+        self.base_estimator_: object | None = None
+        self.calibrators_: list[object | None] = []
+        self.target_names_: list[str] = []
+        self.n_targets_: int = 0
+
+    def _fit_transform_features(self, X: np.ndarray) -> np.ndarray:
+        X_arr = np.asarray(X, dtype=np.float64)
+        if self.n_pca_components is None:
+            self.scaler_ = None
+            self.pca_ = None
+            return X_arr
+
+        if self.scale_before_pca:
+            self.scaler_ = StandardScaler()
+            X_scaled = self.scaler_.fit_transform(X_arr)
+        else:
+            self.scaler_ = None
+            X_scaled = X_arr
+
+        n_comp = min(int(self.n_pca_components), X_scaled.shape[0], X_scaled.shape[1])
+        self.pca_ = PCA(n_components=n_comp, random_state=self.random_state)
+        return self.pca_.fit_transform(X_scaled)
+
+    def _transform_features(self, X: np.ndarray) -> np.ndarray:
+        X_arr = np.asarray(X, dtype=np.float64)
+        if self.pca_ is None:
+            return X_arr
+        X_scaled = self.scaler_.transform(X_arr) if self.scaler_ is not None else X_arr
+        return self.pca_.transform(X_scaled)
+
+    @staticmethod
+    def _to_logit(p: np.ndarray) -> np.ndarray:
+        p_clip = np.clip(p, 1e-6, 1.0 - 1e-6)
+        return np.log(p_clip / (1.0 - p_clip)).reshape(-1, 1)
+
+    def fit(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        target_names: list[str] | None = None,
+    ) -> MultiLabelFeaturePipeline:
+        """Fit optional PCA, optional per-target OOF calibrators, and base estimator."""
+        X_proc = self._fit_transform_features(X)
+        y_arr = np.asarray(y)
+        self.n_targets_ = y_arr.shape[1]
+        self.target_names_ = (
+            list(target_names)
+            if target_names is not None
+            else [f"T{i}" for i in range(self.n_targets_)]
+        )
+        self.calibrators_ = [None] * self.n_targets_
+
+        if self.calibration_method is not None and len(X_proc) >= self.calibration_cv * 2:
+            oof_raw = np.zeros_like(y_arr, dtype=np.float64)
+            kf = KFold(n_splits=self.calibration_cv, shuffle=True, random_state=self.random_state)
+            for tr_idx, val_idx in kf.split(X_proc):
+                fold_clf = self.base_factory(**self.base_params)
+                fold_clf.fit(X_proc[tr_idx], y_arr[tr_idx], target_names=self.target_names_)
+                oof_raw[val_idx] = fold_clf.predict_proba(X_proc[val_idx])
+
+            for j in range(self.n_targets_):
+                y_j = y_arr[:, j]
+                if len(np.unique(y_j)) < 2 or int(y_j.sum()) < 2:
+                    continue
+                if self.calibration_method == "sigmoid":
+                    cal = LogisticRegression(C=1e6, solver="lbfgs", max_iter=500)
+                    cal.fit(self._to_logit(oof_raw[:, j]), y_j)
+                    self.calibrators_[j] = cal
+                else:
+                    cal = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip")
+                    cal.fit(oof_raw[:, j], y_j)
+                    self.calibrators_[j] = cal
+
+        self.base_estimator_ = self.base_factory(**self.base_params)
+        self.base_estimator_.fit(X_proc, y_arr, target_names=self.target_names_)
+        return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Transform features and return (optionally calibrated) probabilities."""
+        if self.base_estimator_ is None:
+            raise RuntimeError("MultiLabelFeaturePipeline is not fitted. Call fit() first.")
+        X_proc = self._transform_features(X)
+        raw_proba = self.base_estimator_.predict_proba(X_proc)
+        if self.calibration_method is None:
+            return raw_proba
+
+        cal_proba = raw_proba.copy()
+        for j, cal in enumerate(self.calibrators_):
+            if cal is None:
+                continue
+            if self.calibration_method == "sigmoid":
+                cal_proba[:, j] = cal.predict_proba(self._to_logit(raw_proba[:, j]))[:, 1]
+            else:
+                cal_proba[:, j] = cal.predict(raw_proba[:, j])
+        return np.clip(cal_proba, 0.0, 1.0)
+
+    def predict(self, X: np.ndarray, threshold: float = 0.5) -> np.ndarray:
+        """Predict binary labels at the given probability threshold."""
+        return (self.predict_proba(X) >= threshold).astype(int)

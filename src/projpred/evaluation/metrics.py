@@ -15,6 +15,7 @@ import pandas as pd
 from sklearn.metrics import (
     average_precision_score,
     balanced_accuracy_score,
+    brier_score_loss,
     f1_score,
     precision_score,
     recall_score,
@@ -64,6 +65,7 @@ class TargetMetrics:
     precision: float
     recall: float
     balanced_accuracy: float
+    brier_score: float = float("nan")
     threshold: float = DEFAULT_THRESHOLD
 
     def to_dict(self) -> dict[str, object]:
@@ -79,6 +81,7 @@ class TargetMetrics:
             "precision": self.precision,
             "recall": self.recall,
             "balanced_accuracy": self.balanced_accuracy,
+            "brier_score": self.brier_score,
             "threshold": self.threshold,
         }
 
@@ -112,6 +115,10 @@ class MultiLabelMetrics:
     micro_auroc: float = float("nan")
     micro_pr_auc: float = float("nan")
     micro_f1: float = float("nan")
+    macro_brier_score: float = float("nan")
+    exact_set_accuracy: float = float("nan")
+    exact_set_accuracy_positive: float = float("nan")
+    mean_cardinality_error: float = float("nan")
 
     def to_dataframe(self) -> pd.DataFrame:
         """Return per-target metrics as a pandas DataFrame."""
@@ -129,6 +136,7 @@ class MultiLabelMetrics:
                 "precision": float("nan"),
                 "recall": float("nan"),
                 "balanced_accuracy": float("nan"),
+                "brier_score": self.macro_brier_score,
                 "threshold": DEFAULT_THRESHOLD,
             }
         )
@@ -144,6 +152,7 @@ class MultiLabelMetrics:
                 "precision": float("nan"),
                 "recall": float("nan"),
                 "balanced_accuracy": float("nan"),
+                "brier_score": float("nan"),
                 "threshold": DEFAULT_THRESHOLD,
             }
         )
@@ -240,6 +249,7 @@ def compute_multilabel_metrics(
             precision = float(precision_score(y_t, y_b, zero_division=0))
             recall = float(recall_score(y_t, y_b, zero_division=0))
             bal_acc = float(balanced_accuracy_score(y_t, y_b))
+            brier = float(brier_score_loss(y_t, np.clip(y_p, 0.0, 1.0)))
 
         per_target_metrics.append(
             TargetMetrics(
@@ -252,6 +262,7 @@ def compute_multilabel_metrics(
                 precision=precision,
                 recall=recall,
                 balanced_accuracy=bal_acc,
+                brier_score=brier,
                 threshold=threshold,
             )
         )
@@ -260,10 +271,21 @@ def compute_multilabel_metrics(
     valid_aurocs = [t.auroc for t in per_target_metrics if not np.isnan(t.auroc)]
     valid_pr_aucs = [t.pr_auc for t in per_target_metrics if not np.isnan(t.pr_auc)]
     valid_f1s = [t.f1 for t in per_target_metrics if not np.isnan(t.f1)]
+    valid_briers = [t.brier_score for t in per_target_metrics if not np.isnan(t.brier_score)]
 
     macro_auroc = float(np.mean(valid_aurocs)) if valid_aurocs else float("nan")
     macro_pr_auc = float(np.mean(valid_pr_aucs)) if valid_pr_aucs else float("nan")
     macro_f1 = float(np.mean(valid_f1s)) if valid_f1s else float("nan")
+    macro_brier = float(np.mean(valid_briers)) if valid_briers else float("nan")
+
+    # --- Joint multilabel metrics ---
+    exact_matches = np.all(y_true == y_pred_binary, axis=1)
+    exact_set_acc = float(np.mean(exact_matches))
+    pos_cell_mask = y_true.sum(axis=1) > 0
+    exact_set_acc_pos = (
+        float(np.mean(exact_matches[pos_cell_mask])) if np.any(pos_cell_mask) else float("nan")
+    )
+    mean_card_err = float(np.mean(np.abs(y_pred_binary.sum(axis=1) - y_true.sum(axis=1))))
 
     # --- Micro averages (pool all columns) ---
     with warnings.catch_warnings():
@@ -288,6 +310,10 @@ def compute_multilabel_metrics(
         micro_auroc=micro_auroc,
         micro_pr_auc=micro_pr_auc,
         micro_f1=micro_f1,
+        macro_brier_score=macro_brier,
+        exact_set_accuracy=exact_set_acc,
+        exact_set_accuracy_positive=exact_set_acc_pos,
+        mean_cardinality_error=mean_card_err,
     )
 
 
