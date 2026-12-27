@@ -1,0 +1,63 @@
+# Python & virtual environment
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Secrets and local configurations
+.env
+.env.local
+configs/local.yaml
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Data files (keep documentation and directory keepers)
+data/*
+!data/README.md
+!data/**/.gitkeep
+
+# Large genomic / single-cell data formats
+*.h5ad
+*.rds
+*.loom
+*.h5
+*.hdf5
+*.fastq
+*.fastq.gz
+*.bam
+*.sam
+*.mtx
+*.mtx.gz
+
+# Trained models and large artifacts (keep directory keepers)
+results/models/*
+!results/models/.gitkeep
+
+# IDE and OS artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,13 @@
+suite,model,outer_fold,held_out_animal,selected_n_hvgs,selected_params,inner_macro_pr_auc
+within_it,Naive Bayes (Nested),0,pfc_1,500,{'var_smoothing': 0.1},0.5793773762756022
+within_it,Naive Bayes (Nested),1,pfc_2,250,{'var_smoothing': 0.1},0.565331401681005
+within_it,Naive Bayes (Nested),2,pfc_3,250,{'var_smoothing': 0.1},0.5431925097202682
+within_it,Naive Bayes (Nested),3,pfc_4,250,{'var_smoothing': 0.1},0.5521138154305274
+within_it,Elastic-Net (Nested),0,pfc_1,250,"{'C': 0.01, 'l1_ratio': 0.2, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5880080318998581
+within_it,Elastic-Net (Nested),1,pfc_2,250,"{'C': 0.01, 'l1_ratio': 0.2, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5383873076684224
+within_it,Elastic-Net (Nested),2,pfc_3,500,"{'C': 0.01, 'l1_ratio': 0.2, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5405508141379202
+within_it,Elastic-Net (Nested),3,pfc_4,500,"{'C': 0.01, 'l1_ratio': 0.2, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.55314074571416
+within_it,XGBoost (Nested),0,pfc_1,500,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5998109603462606
+within_it,XGBoost (Nested),1,pfc_2,250,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.1, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5531434856548759
+within_it,XGBoost (Nested),2,pfc_3,500,"{'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5680729322155136
+within_it,XGBoost (Nested),3,pfc_4,500,"{'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5773786517978353

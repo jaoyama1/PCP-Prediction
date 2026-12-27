@@ -1,0 +1,61 @@
+# Dataset configuration registry for PCP-Prediction
+# Note: Per project policy, all external accessions and metadata are flagged [UNVERIFIED]
+# until verified against primary sources and GEO/NCBI.
+
+datasets:
+  merge_seq:
+    name: "MERGE-seq PFC Projection Mapping"
+    status: "primary"
+    citation: "Xu et al., eLife 2024; doi: 10.7554/eLife.85419"
+    accession: "GEO: GSE210174"
+    doi: "10.7554/eLife.85419"
+    github: "https://github.com/MichaelPeibo/MERGE-seq-analysis"
+    figshare_project: "150207"
+    animals: 6
+    brain_region: "Mouse prefrontal cortex (prelimbic / infralimbic)"
+    targets:
+      - "AI: Agranular Insular Cortex"
+      - "DMS: Dorsomedial Striatum"
+      - "BLA: Basolateral Amygdala"
+      - "MD: Mediodorsal Thalamic Nucleus"
+      - "LH: Lateral Hypothalamus"
+    urls:
+      pfc.projection.h5ad: "https://raw.githubusercontent.com/MichaelPeibo/MERGE-seq-analysis/revised/Fig5%26S5/pfc.projection.h5ad"
+      exn_meta_with_valid_projection.csv: "https://raw.githubusercontent.com/MichaelPeibo/MERGE-seq-analysis/revised/Fig6%26S6/exn_meta_with_valid_projection.csv"
+    files:
+      - "pfc.projection.h5ad"
+      - "exn_meta_with_valid_projection.csv"
+
+  spider_seq:
+    files: ["Adult.Ex.rds"]
+    name: "SPIDER-Seq PFC Projection Mapping"
+    status: "candidate_external"
+    citation: "Sun et al., National Science Review / bioRxiv; doi: 10.64898/2025.12.29.696799"
+    accession: "GEO: GSE273066"
+    platform: "BD Rhapsody WTA (scRNA-seq) + spatial-omics"
+    animals: 3
+    brain_region: "Mouse prefrontal cortex (C57BL/6)"
+    github: "https://github.com/ZhengTiger/SPIDER-Seq"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE273066"
+      Adult.Ex.rds: "https://huggingface.co/spaces/TigerZheng/SPIDER-web/resolve/main/data/Adult.Ex.rds"
+      sp.PFC.rds: "https://huggingface.co/spaces/TigerZheng/SPIDER-web/resolve/main/data/sp.PFC.rds"
+    notes: "External validation dataset (3 mice: Adult1, Adult2, Adult3; 24 scRNA-seq targets, 32-gene/15-target spatial). Non-uniform barcode injections per mouse (PT targets MD-I/LHA-I only in Adult1); mask uninjected targets per animal."
+
+  retro_seq:
+    name: "Retro-seq Cortical Projections"
+    status: "candidate_external [UNVERIFIED]"
+    accession: "GSE115746 [UNVERIFIED]"
+    platform: "SMART-seq2 [UNVERIFIED]"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115746"
+    notes: "External validation candidate. Requires verification of mouse PFC source and projection targets."
+
+  vector_seq:
+    name: "VECTORseq Retrograde Tracing and Transcriptomics"
+    status: "candidate_external [UNVERIFIED]"
+    accession: "GSE189907 [UNVERIFIED]"
+    platform: "10x Genomics / Viral barcode [UNVERIFIED]"
+    urls:
+      geo_summary: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189907"
+    notes: "External validation candidate. Requires verification of target overlap."

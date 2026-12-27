@@ -1,0 +1,21 @@
+# Pinned core scientific computing, machine learning, and scRNA-seq libraries
+scanpy==1.12.5
+anndata==0.13.4
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+xgboost==3.4.1
+shap==0.54.1
+rdata==1.1.0
+matplotlib==3.11.2
+seaborn==0.13.2
+pyyaml==6.0.3
+python-dotenv==1.2.4
+
+# Development, formatting, linting, notebooks, and testing
+jupyter==1.1.1
+pytest==9.2.0
+ruff==0.17.4
+nbstripout==0.9.1
+pre-commit==4.7.0

@@ -53,6 +53,7 @@ class Representation:
 
 
 def load_harmonized_context() -> dict:
+    """Read the aligned project cache or build it from the source notebook before section 7."""
     cache = ROOT / "data/model_artifacts/harmonized_cache"
     required = [
         cache / "merge_expression.npz", cache / "spider_expression.npz",
@@ -170,6 +171,7 @@ def fit_xgb(features, outcome):
 
 
 def combined_spider_labels(metadata):
+    """Keep unavailable injections masked so missing targets never become negatives."""
     labels = pd.DataFrame(index=metadata.index)
     observed = pd.DataFrame(index=metadata.index)
     for target, columns in SPIDER_COMPONENTS.items():
@@ -526,7 +528,7 @@ def run():
 
     summary = {
         "selected_variants": selected_variants,
-        "output_directory": str(OUTPUT_DIR),
+        "output_directory": str(OUTPUT_DIR.relative_to(ROOT)),
     }
     (OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary

@@ -1,0 +1,13 @@
+suite,model,outer_fold,held_out_animal,selected_n_hvgs,selected_params,inner_macro_pr_auc
+full_merge_seq,Naive Bayes (Nested),0,pfc_1,250,{'var_smoothing': 0.1},0.48410284466452297
+full_merge_seq,Naive Bayes (Nested),1,pfc_2,100,{'var_smoothing': 0.1},0.47667563363199406
+full_merge_seq,Naive Bayes (Nested),2,pfc_3,50,{'var_smoothing': 0.1},0.46403210176303755
+full_merge_seq,Naive Bayes (Nested),3,pfc_4,250,{'var_smoothing': 0.1},0.4584099529525269
+full_merge_seq,Elastic-Net (Nested),0,pfc_1,500,"{'C': 0.05, 'l1_ratio': 0.5, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.573382268510166
+full_merge_seq,Elastic-Net (Nested),1,pfc_2,500,"{'C': 0.01, 'l1_ratio': 0.2, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5366044679399565
+full_merge_seq,Elastic-Net (Nested),2,pfc_3,500,"{'C': 0.05, 'l1_ratio': 0.5, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5453800916302542
+full_merge_seq,Elastic-Net (Nested),3,pfc_4,500,"{'C': 0.05, 'l1_ratio': 0.5, 'class_weight': 'balanced', 'max_iter': 300, 'tol': 0.005, 'random_state': 42}",0.5544250304868603
+full_merge_seq,XGBoost (Nested),0,pfc_1,500,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.1, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5545161524910031
+full_merge_seq,XGBoost (Nested),1,pfc_2,500,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5431543550667385
+full_merge_seq,XGBoost (Nested),2,pfc_3,500,"{'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.1, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5662981513135844
+full_merge_seq,XGBoost (Nested),3,pfc_4,500,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.8, 'reg_lambda': 5.0, 'auto_scale_pos_weight': True, 'random_state': 42}",0.5573315460482411

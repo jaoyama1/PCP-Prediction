@@ -1,0 +1,12 @@
+-r requirements.txt
+statsmodels
+torch
+scanpy
+anndata
+umap-learn
+scikit-misc
+iterative-stratification
+skglm
+pyucell
+tqdm
+jupyterlab
