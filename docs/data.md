@@ -80,3 +80,19 @@ The expected raw files are `raw/merge_seq/pfc.projection.h5ad`,
 `raw/merge_seq/exn_meta_with_valid_projection.csv` and `raw/spider_seq/Adult.Ex.rds`.
 The published input files and the authors' extracted R object were used to
 regenerate the two files. No original processed-file hashes were available for comparison.
+
+## Reproduction checks
+
+The source rebuild started with the extracted source-input archive and the
+versioned exclusion table, with no harmonized cache. Both sparse matrices,
+gene order and MERGE labels matched the archived inputs exactly. Metadata
+values matched after accounting for pandas string types.
+
+Nine benchmark tables matched exactly. For `08_domain_adaptation.csv`, compare
+rows by target and method. The row order differed and the largest absolute
+numeric difference was below 2 × 10⁻¹⁶.
+
+In `01_stabilization.csv`, the two exploratory elastic-net variants reached
+the iteration limit in all four BLA folds. For LH, the unscaled variant
+converged in two folds and the PC-scaled variant in three. These counts
+matched the saved run. The selected BLA and LH models use ridge regression.
