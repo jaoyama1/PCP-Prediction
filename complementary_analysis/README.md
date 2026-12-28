@@ -1,90 +1,43 @@
-# PCP-Prediction: Transcriptome-Informed Prediction of Prefrontal Cortical Projections
+# Complementary analysis of cortical projections
 
-A computational biology and machine learning framework for predicting multi-target axonal projections of individual mouse prefrontal cortex (prelimbic / infralimbic) neurons from single-cell RNA-sequencing profiles.
+This directory contains the Python package and analysis scripts from
+`feature/setup` at commit `12306e5`. Run commands from this directory.
+For the primary 8,210-cell analysis, see the [project README](../README.md).
 
----
+## Run the baseline
 
-## Project Overview
+Use Python 3.12. Place the two [processed AnnData files](../docs/data.md)
+in `data/processed/`, or set `PROJPRED_DATA_DIR` to the absolute path of
+a directory containing `processed/` and optionally `raw/`.
 
-- **Objective:** Given a single neuron's scRNA-seq profile from mouse prefrontal cortex (PFC), predict whether it projects to each of 5 forebrain targets (multi-label):
-  1. Agranular Insular Cortex (`AI`)
-  2. Dorsomedial Striatum (`DMS`)
-  3. Basolateral Amygdala (`BLA`)
-  4. Mediodorsal Thalamic Nucleus (`MD`)
-  5. Lateral Hypothalamus (`LH`)
-- **Primary Dataset:** MERGE-seq (Xu et al., *eLife* 2024; doi: [10.7554/eLife.85419](https://doi.org/10.7554/eLife.85419)), 6 biological replicate mice.
-- **Baseline:** Gaussian/Multinomial Naive Bayes trained on the top 50 highly variable genes (HVGs; reported mean AUROC ~0.72–0.76, F1 ~0.06–0.42).
-- **Core Methodological Safeguard:** **Strict Leave-One-Animal-Out (LOAO) cross-validation**. Cells from the same animal share technical batch and individual donor effects; cell-level random splits result in severe data leakage. All evaluations partition strictly by mouse.
-
----
-
-## Directory Organization
-
-```
-PCP-Prediction/
-├── configs/             # Experiment configs and dataset catalog
-│   ├── datasets.yaml    # Registered datasets and metadata
-│   └── local.example.yaml # Template for machine-specific path overrides
-├── data/                # Data storage (gitignored except README.md)
-│   ├── raw/             # Unprocessed sequencing matrices
-│   └── processed/       # Quality-controlled AnnData objects (.h5ad)
-├── docs/                # Architecture decisions (ADRs) and project plan
-│   ├── datasets.md      # Candidate dataset registry (with verification flags)
-│   ├── decisions.md     # Architectural Decision Records
-│   └── project_plan.md  # Step-by-step milestone roadmap
-├── notebooks/           # Numbered exploratory Jupyter notebooks (stripped on commit)
-├── results/             # Output artifacts
-│   ├── figures/         # Evaluation plots and figures
-│   ├── models/          # Saved model weights (gitignored)
-│   └── tables/          # Metric summaries (CSV/TSV)
-├── scripts/             # CLI utility scripts
-│   └── download_data.py # Resumable dataset fetcher with safety guard
-├── src/projpred/        # Installable Python package
-│   ├── data/            # Path resolution and Leave-One-Animal-Out splits
-│   ├── evaluation/      # Multi-label AUROC, PR-AUC, F1 metrics
-│   └── models/          # Baseline and advanced predictors
-└── tests/               # Pytest suite
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pytest
+.venv/bin/python scripts/train_baseline.py
 ```
 
----
+On Windows, create the environment with `py -3.12 -m venv .venv` and use
+`.venv\Scripts\python.exe` for the remaining commands. The real-data test
+requires both MERGE inputs in `data/raw/merge_seq/`. It is skipped when
+`pfc.projection.h5ad` is missing.
 
-## Environment Setup (Windows PowerShell, No Admin Rights)
+## Interpret the results
 
-### 1. Configure Data Directory
-To keep large data files outside the Git repository (e.g. under `C:\Local Projects\PCP-Prediction-Data`), set the `PROJPRED_DATA_DIR` environment variable for your user in PowerShell:
+The MERGE input includes 1,853 cells. The column `animal_id` groups cells by
+sample (`pfc_1` through `pfc_4`). The fourth sample pools several animals.
+The code calls this split LOAO. For MERGE, each fold holds out one sample group.
+SPIDER validation uses ipsilateral barcode measurements and masks unmeasured targets.
 
-```powershell
-# Set permanently for your user account (no admin required):
-[System.Environment]::SetEnvironmentVariable("PROJPRED_DATA_DIR", "C:\Local Projects\PCP-Prediction-Data", "User")
+| Script under `scripts/` | Output or purpose |
+| --- | --- |
+| `preprocess_merge_seq.py`, `preprocess_spider_seq.py` | Build the two AnnData files |
+| `run_eda.py` | UMAPs, co-projection heatmap and baseline diagnostics |
+| `run_model_benchmark.py` | Nested validation and cell-type comparisons |
+| `run_pca_calibration_benchmark.py` | PCA and calibration sensitivity |
+| `run_spider_seq_validation.py` | External validation and within-SPIDER comparisons |
+| `run_shap_and_gene_concordance.py` | Feature attribution and gene concordance |
 
-# Or set for the current PowerShell session:
-$env:PROJPRED_DATA_DIR = "C:\Local Projects\PCP-Prediction-Data"
-```
-
-Alternatively, copy `.env.example` to `.env`:
-```powershell
-Copy-Item .env.example .env
-```
-
-### 2. Activate Virtual Environment
-If PowerShell blocks script execution, allow local scripts for your user (no admin rights needed):
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-Activate the virtual environment:
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### 3. Verify Installation & Run Tests
-```powershell
-# Run the test suite:
-pytest
-
-# Run the linter:
-ruff check src tests
-
-# Verify download script safety guard:
-python scripts/download_data.py --dry-run
-```
+Browse [tables](results/tables) and [figures](results/figures) for saved results.
+Reruns can replace these files. The three [notebooks](notebooks) provide
+interactive views of preprocessing, model comparisons and external validation.

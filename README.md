@@ -4,11 +4,11 @@ Jackson Aoyama and Yordan Mintz · Machine Learning for Functional Genomics
 
 Can gene expression predict where a mouse prefrontal neuron projects? We trained multilabel classifiers on MERGE-seq and evaluated how well their rankings transferred to SPIDER-seq. A neuron can project to several regions.
 
-[Project data on Google Drive](https://drive.google.com/drive/folders/11MDEOVQ6__ufu0SK9H82LYN6YoQ22RkH?usp=sharing) · [Data dictionary and provenance](docs/data.md) · [Executed figures notebook](merge_spider_integration/report_figures.ipynb) · [Internal model results](results/MERGEseq/models/structured_comparison/leaderboard.csv)
+[Project archives on Google Drive (LionMail)](https://drive.google.com/drive/folders/1SWsaLb6JitBqa52t-tF0onnkVLa4xKnT) · [Data dictionary and provenance](docs/data.md) · [Executed figures notebook](merge_spider_integration/report_figures.ipynb) · [Internal model results](results/MERGEseq/models/structured_comparison/leaderboard.csv)
 
 ## Verify the reported transfer results
 
-Download `PCP-transfer.zip` from Drive and place it in the cloned repository root. The archive contains the harmonized matrices, cell annotations, saved predictions and report tables. Check the archive against [SHA256SUMS.txt](SHA256SUMS.txt) before opening the serialized files. Only load trusted pickle and NumPy object files.
+Sign in with a Columbia LionMail account and download `PCP-transfer.zip` from the project archives above and place it in the cloned repository root. The archive contains the harmonized matrices, cell annotations, saved predictions and report tables. Check the archive against [SHA256SUMS.txt](SHA256SUMS.txt) before opening the serialized files. Only load trusted pickle and NumPy object files.
 
 ```bash
 git clone https://github.com/jaoyama1/PCP-Prediction.git
@@ -22,6 +22,8 @@ python validate_data.py
 ```
 
 The validator checks cell order, matrix dimensions, label coverage and the average precision (AP) and ROC AUC of all 20 model–target pairs. It takes the saved prediction scores as input. The lock file records the Python 3.11 environment used for this check on macOS. For other platforms, use `requirements.txt`. XGBoost on macOS may also require `brew install libomp`.
+
+The Python 3.11 validation run refitted all four model families using the harmonized cache. For all 20 combinations, AP and ROC AUC matched the saved metrics. Both reporting notebooks ran from the supplied tables and scores. The separate Python 3.12 suite passed 46 tests with the raw MERGE inputs present.
 
 ### Shared PCA-ridge model on SPIDER-seq
 
@@ -74,7 +76,7 @@ The pooled classifier-chain ensemble achieved macro AP 0.345 and macro ROC AUC 0
 
 ## Complementary pipeline
 
-This [independent implementation](complementary_analysis) uses a separate 1,853-cell MERGE cohort, different barcode definitions and Python 3.12. Unzip `PCP-complementary.zip` at the repository root. From a new terminal at that root, run
+This [independent implementation](complementary_analysis) uses a separate 1,853-cell MERGE cohort, different barcode definitions and Python 3.12. From the [original report folder](https://drive.google.com/drive/folders/11MDEOVQ6__ufu0SK9H82LYN6YoQ22RkH?usp=sharing), copy the `processed` folder into `complementary_analysis/data/`. It contains `merge_seq_processed.h5ad` and `spider_seq_adult_ex.h5ad`. Alternatively, extract the rebuilt `PCP-complementary.zip` at the repository root. Use one set of files at a time. From a new terminal at that root, run
 
 ```bash
 cd complementary_analysis
